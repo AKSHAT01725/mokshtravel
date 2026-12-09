@@ -13,7 +13,7 @@
 const EMAILJS_PUBLIC_KEY = 'shZzGfL3Tpe1cy09F';
 
 // ---- Firebase (Firestore) — loaded lazily from Google's CDN ------------
-// Same project / helpers as js/firebase-config.js (which admin.html still uses).
+// Same project / helpers as js/firebase-config.js (which MT_admin_panel.html still uses).
 // Loaded here with import() so it also works when a page is opened straight
 // from a folder (file://), not only on a web server.
 const FIREBASE_CONFIG = {
