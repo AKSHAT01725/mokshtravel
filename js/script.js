@@ -46,6 +46,15 @@ function loadFirebase() {
             console.warn('fetchCollection(' + name + '):', e.message);
             return [];
           }
+        },
+        fetchDocument: async (name, id) => {
+          try {
+            const snap = await fsM.getDoc(fsM.doc(db, name, id));
+            return snap.exists() ? snap.data() : null;
+          } catch (e) {
+            console.warn('fetchDocument(' + name + '/' + id + '):', e.message);
+            return null;
+          }
         }
       };
     })().catch(err => { _fbPromise = null; throw err; });
@@ -54,6 +63,7 @@ function loadFirebase() {
 }
 const saveDocument = (...a) => loadFirebase().then(m => m.saveDocument(...a));
 const fetchCollection = (...a) => loadFirebase().then(m => m.fetchCollection(...a));
+const fetchDocument = (...a) => loadFirebase().then(m => m.fetchDocument(...a));
 
 // ---- EmailJS (library is loaded by the page with its own <script> tag) --
 try { if (window.emailjs) window.emailjs.init(EMAILJS_PUBLIC_KEY); } catch (e) {}
@@ -110,6 +120,111 @@ function initRouteSearch() {
     items.forEach(li => { const ok = li.textContent.toLowerCase().includes(q); li.hidden = !ok; if (ok) shown++; });
     if (empty) empty.hidden = shown !== 0;
   });
+}
+
+// ---- blog index: cards managed from the admin panel ---------------------
+// The 45 cards written in blog/index.html stay as the SEO-safe base. A single
+// Firestore document (siteContent/blogCards) can override a card's text / image /
+// order, hide a card, or add new cards. If the document is missing, empty or
+// unreachable the page simply shows the HTML cards as they are.
+function blogUrlKey(u) {
+  try {
+    return new URL(u, location.origin).pathname.replace(/\/+$/, '').replace(/\.html$/i, '').toLowerCase();
+  } catch (e) { return ''; }
+}
+function blogSafeUrl(u) {
+  return typeof u === 'string' && (/^\/(?!\/)/.test(u) || /^https:\/\//i.test(u));
+}
+function blogImageSrc(v) {
+  v = (v || '').trim();
+  if (!v) return '';
+  if (/^https:\/\//i.test(v) || v.charAt(0) === '/') return v;
+  return '/blog/images/' + encodeURI(v);
+}
+function buildBlogCard() {
+  const art = document.createElement('article');
+  art.className = 'blog-card';
+  const thumb = document.createElement('a');
+  thumb.className = 'blog-thumb';
+  thumb.tabIndex = -1;
+  thumb.setAttribute('aria-hidden', 'true');
+  const img = document.createElement('img');
+  img.alt = ''; img.width = 802; img.height = 451; img.loading = 'lazy';
+  thumb.appendChild(img);
+  const tag = document.createElement('span');
+  tag.className = 'blog-tag';
+  const h3 = document.createElement('h3');
+  h3.appendChild(document.createElement('a'));
+  const p = document.createElement('p');
+  const more = document.createElement('a');
+  more.className = 'blog-more';
+  more.appendChild(document.createTextNode('Read travel guide '));
+  const ic = document.createElement('i');
+  ic.className = 'fas fa-arrow-right';
+  more.appendChild(ic);
+  art.appendChild(thumb); art.appendChild(tag); art.appendChild(h3); art.appendChild(p); art.appendChild(more);
+  return art;
+}
+function fillBlogCard(el, s) {
+  const url = s.url;
+  const thumb = el.querySelector('.blog-thumb');
+  const img = el.querySelector('.blog-thumb img');
+  const tag = el.querySelector('.blog-tag');
+  const h3a = el.querySelector('h3 a');
+  const p = el.querySelector('p');
+  const more = el.querySelector('.blog-more');
+  if (thumb) thumb.setAttribute('href', url);
+  if (h3a) { h3a.setAttribute('href', url); if (s.headline) h3a.textContent = String(s.headline); }
+  if (more) more.setAttribute('href', url);
+  if (p && s.paragraph) p.textContent = String(s.paragraph);
+  if (tag) { if (s.category) { tag.textContent = String(s.category); tag.hidden = false; } else if (!tag.textContent.trim()) { tag.hidden = true; } }
+  const src = blogImageSrc(s.image);
+  if (img) { if (src) img.setAttribute('src', src); else if (!img.getAttribute('src') && thumb) thumb.hidden = true; }
+}
+function applyBlogCards(grid, saved) {
+  const byKey = new Map();
+  Array.from(grid.querySelectorAll('.blog-card')).forEach((c, i) => {
+    const a = c.querySelector('h3 a');
+    byKey.set(blogUrlKey(a ? a.getAttribute('href') : ''), c);
+    c.dataset.sort = String(i);
+  });
+  saved.forEach(s => {
+    if (!s || !blogSafeUrl(s.url)) return;
+    const k = blogUrlKey(s.url);
+    let el = byKey.get(k);
+    if (s.hidden) { if (el) { el.remove(); byKey.delete(k); } return; }
+    if (!el) { el = buildBlogCard(); grid.appendChild(el); byKey.set(k, el); }
+    fillBlogCard(el, s);
+    el.dataset.sort = String(isFinite(parseFloat(s.sort)) ? parseFloat(s.sort) : 9999);
+  });
+  Array.from(grid.querySelectorAll('.blog-card'))
+    .sort((a, b) => parseFloat(a.dataset.sort) - parseFloat(b.dataset.sort))
+    .forEach(c => grid.appendChild(c));
+}
+async function initBlogCards() {
+  const grid = document.querySelector('.blog-grid');
+  if (!grid || !document.getElementById('blogPager')) return;
+  grid.style.visibility = 'hidden';
+  try {
+    let data;
+    try {
+      const c = JSON.parse(sessionStorage.getItem('mt_blog_cards') || 'null');
+      if (c && Date.now() - c.t < 120000) data = c.d;
+    } catch (e) {}
+    if (data === undefined) {
+      data = await Promise.race([
+        fetchDocument('siteContent', 'blogCards'),
+        new Promise(r => setTimeout(() => r(undefined), 3000))
+      ]);
+      if (data !== undefined) { try { sessionStorage.setItem('mt_blog_cards', JSON.stringify({ t: Date.now(), d: data })); } catch (e) {} }
+    }
+    const saved = data && Array.isArray(data.cards) ? data.cards : [];
+    if (saved.length) applyBlogCards(grid, saved);
+  } catch (e) {
+    console.warn('initBlogCards:', e && e.message);
+  } finally {
+    grid.style.visibility = '';
+  }
 }
 
 // ---- blog index: 9 guides per page with prev / 1 2 3 / next ------------
@@ -1626,7 +1741,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 // ---- start ---------------------------------------------------------------
-if (isPage('route')) { initCommon(); initRouteSearch(); initBlogPager(); if (document.body.dataset.drop) initRoutePage(); }
+if (isPage('route')) { initCommon(); initRouteSearch(); initBlogCards().then(initBlogPager, initBlogPager); if (document.body.dataset.drop) initRoutePage(); }
 else if (isPage('cancel')) initCommon();
 else if (isPage('about')) initAbout();
 else if (isPage('trip')) initTrip();
