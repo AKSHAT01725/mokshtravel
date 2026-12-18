@@ -650,6 +650,27 @@ tr.data-row:hover td{background:#f7f9fd}
 .hamburger-admin{color:#45516a}
 @media(max-width:768px){.sidebar.open{box-shadow:20px 0 50px rgba(22,39,72,.16)}}
 
+/* ===== Blogs page ===== */
+.bl-form{ display:grid; grid-template-columns:1fr 1fr; gap:16px 18px; padding:20px 22px 22px; }
+.bl-full{ grid-column:1 / -1; }
+.bl-field label{ display:block; font-size:11px; font-weight:700; letter-spacing:.7px; text-transform:uppercase; color:var(--mute); margin-bottom:7px; font-family:'Space Grotesk'; }
+.bl-field input, .bl-field select, .bl-field textarea{ width:100%; padding:11px 14px; background:var(--navy); border:1px solid var(--line-2); border-radius:9px; color:var(--ice); font-size:13.5px; font-family:'Inter'; outline:none; transition:.2s; }
+.bl-field textarea{ resize:vertical; min-height:74px; }
+.bl-field input:focus, .bl-field select:focus, .bl-field textarea:focus{ border-color:var(--amber); }
+.bl-field input:disabled{ opacity:.6; cursor:not-allowed; }
+.bl-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+.bl-hint{ grid-column:1 / -1; font-size:12px; color:var(--mute); line-height:1.6; margin:0; }
+.bl-hint code{ font-family:'Space Grotesk'; background:var(--amber-dim); color:var(--amber); padding:1px 6px; border-radius:5px; }
+.bl-thumb{ width:64px; height:36px; object-fit:cover; border-radius:6px; background:var(--line); display:block; }
+.bl-sub{ color:var(--mute); font-size:12px; margin-top:3px; max-width:430px; }
+.bl-url{ font-size:12px; color:var(--mute); word-break:break-all; }
+.bl-btns{ display:flex; gap:6px; }
+.bl-btn{ width:32px; height:32px; border-radius:8px; border:1px solid var(--line-2); background:transparent; color:var(--ice); cursor:pointer; font-size:12px; transition:.2s; }
+.bl-btn:hover{ border-color:var(--amber); color:var(--amber); }
+.bl-btn.danger{ border-color:rgba(255,92,92,0.35); color:var(--red); }
+.bl-btn.danger:hover{ background:var(--red); color:#fff; border-color:var(--red); }
+.tag-grey{ background:var(--line); color:var(--mute); }
+@media(max-width:700px){ .bl-form{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -715,6 +736,9 @@ tr.data-row:hover td{background:#f7f9fd}
 </div>
 <div class="nav-item" onclick="showPage('tripdarshanbookings',this)">
   <i class="fas fa-calendar-check"></i> Trip Darshan Bookings <span class="nav-count" id="navCountTripDarshanBookings">0</span>
+</div>
+<div class="nav-item" onclick="showPage('blogs',this)">
+  <i class="fas fa-newspaper"></i> Blogs <span class="nav-count" id="navCountBlogs">0</span>
 </div>
 <div class="nav-item" onclick="showPage('settings',this)">
       <i class="fas fa-gear"></i> Settings
@@ -995,6 +1019,44 @@ tr.data-row:hover td{background:#f7f9fd}
   </div>
 </div>
 
+    <!-- BLOGS (cards shown on the public /blog page) -->
+    <div class="page" id="page-blogs">
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-circle-plus"></i><span id="blFormTitle">Add Blog Card</span></h3>
+        </div>
+        <div class="bl-form">
+          <div class="bl-field bl-full"><label for="blHeadline">Headline *</label><input type="text" id="blHeadline" maxlength="160" placeholder="Blog title / heading"></div>
+          <div class="bl-field bl-full"><label for="blParagraph">Paragraph *</label><textarea id="blParagraph" rows="3" maxlength="400" placeholder="Short description shown on the card"></textarea></div>
+          <div class="bl-field"><label for="blCategory">Category</label><input type="text" id="blCategory" maxlength="40" list="blCatList" placeholder="e.g. Airport Travel"><datalist id="blCatList"></datalist></div>
+          <div class="bl-field"><label for="blSort">Sort order</label><input type="number" id="blSort" step="1" placeholder="Empty = show first"></div>
+          <div class="bl-field bl-full"><label for="blUrl">Page URL *</label><input type="text" id="blUrl" maxlength="300" placeholder="/blog/my-blog-page"></div>
+          <div class="bl-field"><label for="blImageSel">Image</label><select id="blImageSel"></select></div>
+          <div class="bl-field"><label for="blImageTxt">Image file or URL</label><input type="text" id="blImageTxt" maxlength="300" placeholder="blog-my-post.webp or https://..."></div>
+          <div class="bl-actions bl-full">
+            <button type="button" class="btn-sm btn-amber" id="blSaveBtn" onclick="saveBlogCard()"><i class="fas fa-floppy-disk"></i> <span id="blSaveLabel">Save Blog Card</span></button>
+            <button type="button" class="btn-sm btn-outline" id="blCancelBtn" onclick="cancelBlogEdit()" hidden><i class="fas fa-xmark"></i> Cancel edit</button>
+            <button type="button" class="btn-sm btn-outline" id="blLoadBtn" onclick="loadCurrentBlogs()"><i class="fas fa-download"></i> <span id="blLoadLabel">Load Current Blogs</span></button>
+          </div>
+          <p class="bl-hint">Cards appear on <b>/blog</b>. The article page (Page URL) must already exist on the site. Image files must already be uploaded to <code>blog/images</code>, or use a full https:// image URL. Lower sort numbers appear first. Use <b>Load Current Blogs</b> once to copy the cards already on /blog into this list so you can edit, reorder or hide them.</p>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="blSearch" placeholder="Search headline, category or URL…" oninput="renderBlogCards()">
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3><i class="fas fa-newspaper"></i>Blog Cards <span class="settings-val" id="blCount"></span></h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Image</th><th>Headline</th><th>Category</th><th>URL</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="blBody"><tr class="loading-row"><td colspan="7">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- SETTINGS -->
      
     <div class="page" id="page-settings">
@@ -1229,7 +1291,8 @@ Comfortable drop at Ahmedabad."></textarea>
 <script type="module">
 import {
   auth, loginAdmin, logoutAdmin, watchAuthState,
-  fetchCollection, deleteDocument, saveDocument, updateDocument
+  fetchCollection, deleteDocument, saveDocument, updateDocument,
+  fetchDocument, setDocument
 } from './js/firebase-config.js';
 
 // ─────────────────────────────────────────
@@ -1311,7 +1374,7 @@ document.getElementById('loginPass').addEventListener('keydown', e=>{
 
 // Sidebar nav order: 1=brand, 2=dashboard, 3=bookings, 4=routes, 5=roundtrip, 6=routepricing, 7=settings
 window.goToPage = function(name){
-  const idx = { dashboard:2, bookings:3, routes:4, roundtrip:5, routepricing:6, roundtrippricing:7, tripdarshan:8, tripdarshanbookings:9, settings:10 };
+  const idx = { dashboard:2, bookings:3, routes:4, roundtrip:5, routepricing:6, roundtrippricing:7, tripdarshan:8, tripdarshanbookings:9, blogs:10, settings:11 };
   const el = document.querySelector(`.nav-item:nth-child(${idx[name]})`);
   if(el) el.click();
 };
@@ -1397,6 +1460,7 @@ renderRoutePricing();
 renderRoundTripPricing();
 renderTripDarshan();
 renderTripDarshanBookings();
+loadBlogCards();
   }catch(e){
     console.error(e);
     showToast('⚠ Could not load data: ' + (e.message||'check Firestore rules'));
@@ -1405,6 +1469,196 @@ renderTripDarshanBookings();
     btn.classList.remove('spinning');
   }
 };
+
+// ─────────────────────────────────────────
+// BLOGS — cards shown on the public /blog page
+// Stored in one document: siteContent/blogCards  { cards:[...] }
+// ─────────────────────────────────────────
+const BLOG_IMAGES = ["ahmedabad-airport-cab-booking-guide.webp", "ahmedabad-airport-drop-cab.webp", "ahmedabad-airport-pickup-cab.webp", "ahmedabad-airport-taxi-booking-pickup-guide.webp", "ahmedabad-airport-taxi-pickup-fare-booking-guide.webp", "ahmedabad-cab-fare-price-guide.webp", "ahmedabad-local-sightseeing-by-cab-one-day.webp", "ahmedabad-modhera-sun-temple-rani-ki-vav-day-trip.webp", "ahmedabad-outstation-taxi-toll-charges-guide.webp", "ahmedabad-taxi-fare-per-km-real-cost-guide.webp", "ahmedabad-to-anand-nadiad-cab.webp", "ahmedabad-to-bhavnagar-cab.webp", "ahmedabad-to-diu-road-trip-3-day-itinerary.webp", "ahmedabad-to-dwarka-cab.webp", "ahmedabad-to-gandhinagar-cab.webp", "ahmedabad-to-modhera-patan-cab.webp", "ahmedabad-to-mount-abu-taxi-family-trip.webp", "ahmedabad-to-palitana-taxi-pilgrimage-guide.webp", "ahmedabad-to-polo-forest-road-trip-guide.webp", "ahmedabad-to-rajkot-cab-guide.webp", "ahmedabad-to-somnath-cab.webp", "ahmedabad-to-statue-of-unity-cab-trip-guide.webp", "ahmedabad-to-statue-of-unity-cab.webp", "ahmedabad-to-surat-cab-guide.webp", "ahmedabad-to-vadodara-cab-guide.webp", "choose-right-cab-gujarat-family-road-trip.webp", "corporate-cab-booking-ahmedabad.webp", "diwali-trip-from-ahmedabad-family-cab-guide.webp", "driver-allowance-taxi-fare-night-halts-explained.webp", "dwarka-somnath-taxi-ahmedabad-4-day-plan.webp", "early-morning-late-night-cab-ahmedabad.webp", "family-cab-travel-ahmedabad.webp", "gujarat-winter-road-trip-kutch-gir-somnath-dwarka.webp", "holi-dhuleti-2027-gujarat-road-trip-cab-guide.webp", "how-to-book-cab-online-ahmedabad.webp", "luxury-cab-vs-standard-sedan-ahmedabad.webp", "navratri-2027-gujarat-garba-cab-booking-guide.webp", "nri-arrival-ahmedabad-airport-anand-vadodara-surat-cab.webp", "one-way-vs-round-trip-cab-ahmedabad.webp", "one-way-vs-round-trip-taxi-ahmedabad-comparison.webp", "outstation-cab-checklist-gujarat.webp", "rajasthan-winter-road-trip-from-gujarat-route-guide.webp", "rann-utsav-2026-27-from-ahmedabad-cab-trip-guide.webp", "somnath-maha-shivratri-2027-ahmedabad-cab-guide.webp", "uttarayan-2027-ahmedabad-kite-festival-cab-guide.webp"];
+const BLOG_DEFAULT_CATS = ['Airport Travel','Gujarat Tours','Taxi Fares & Booking','Festival Travel','Gujarat Routes','Booking Advice','Travel Tips','Business Travel'];
+let blogCards = [];
+let blogEditIndex = -1;
+const escQ = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const blogVal = id => (document.getElementById(id).value || '').trim();
+function blogKey(u){ try { return new URL(u, location.origin).pathname.replace(/\/+$/,'').replace(/\.html$/i,'').toLowerCase(); } catch(e){ return String(u||'').toLowerCase(); } }
+function blogSafeUrl(u){ return /^\/(?!\/)[^\s"'<>]*$/.test(u) || /^https:\/\/[^\s"'<>]+$/i.test(u); }
+function blogImgValid(v){ return /^(https:\/\/[^\s"'<>]+|\/[^\s"'<>]*|[A-Za-z0-9._\-]+\.(webp|jpe?g|png|avif|gif|svg))$/i.test(v); }
+function blogImgSrc(v){ v = String(v||'').trim(); if(!v) return ''; if(/^https:\/\//i.test(v) || v.charAt(0)==='/') return v; return '/blog/images/' + encodeURI(v); }
+
+function initBlogForm(){
+  const sel = document.getElementById('blImageSel');
+  sel.innerHTML = '<option value="">— none / type below —</option>' + BLOG_IMAGES.map(f => '<option value="'+escQ(f)+'">'+escQ(f)+'</option>').join('');
+  refreshBlogCategories();
+}
+function refreshBlogCategories(){
+  const seen = new Map();
+  BLOG_DEFAULT_CATS.concat(blogCards.map(c => c.category).filter(Boolean)).forEach(c => { const k = String(c).toLowerCase(); if(!seen.has(k)) seen.set(k, c); });
+  document.getElementById('blCatList').innerHTML = Array.from(seen.values()).map(c => '<option value="'+escQ(c)+'"></option>').join('');
+}
+
+function renderBlogCards(){
+  const q = (document.getElementById('blSearch').value || '').toLowerCase().trim();
+  const body = document.getElementById('blBody');
+  const hiddenCount = blogCards.filter(c => c.hidden).length;
+  document.getElementById('navCountBlogs').textContent = blogCards.length - hiddenCount;
+  document.getElementById('blCount').textContent = blogCards.length ? '(' + blogCards.length + ' saved' + (hiddenCount ? ', ' + hiddenCount + ' hidden' : '') + ')' : '';
+  if(!blogCards.length){
+    body.innerHTML = '<tr class="empty-row"><td colspan="7"><div class="empty-icon"><i class="fas fa-newspaper"></i></div>No cards saved yet. Click <b>Load Current Blogs</b> to copy the cards from /blog, or add a new one above.</td></tr>';
+    return;
+  }
+  const rows = blogCards.map((c,i) => ({c,i}))
+    .filter(({c}) => !q || [c.headline, c.url, c.category].join(' ').toLowerCase().includes(q))
+    .sort((a,b) => (parseFloat(a.c.sort)||0) - (parseFloat(b.c.sort)||0));
+  if(!rows.length){ body.innerHTML = '<tr class="empty-row"><td colspan="7">No cards match your search.</td></tr>'; return; }
+  body.innerHTML = rows.map(({c,i}) => {
+    const src = blogImgSrc(c.image);
+    const thumb = src ? '<img class="bl-thumb" loading="lazy" alt="" src="'+escQ(src)+'">' : '<div class="bl-thumb"></div>';
+    const status = c.hidden ? '<span class="tag tag-grey">Hidden</span>' : '<span class="tag tag-teal">Live</span>';
+    const isStatic = c.source === 'static';
+    const showBtn = c.hidden ? '<button type="button" class="bl-btn" data-act="show" data-i="'+i+'" title="Show again"><i class="fas fa-eye"></i></button>' : '';
+    const delBtn = c.hidden ? '' : '<button type="button" class="bl-btn danger" data-act="del" data-i="'+i+'" title="'+(isStatic ? 'Hide from /blog' : 'Delete')+'"><i class="fas '+(isStatic ? 'fa-eye-slash' : 'fa-trash')+'"></i></button>';
+    return '<tr class="data-row">'
+      + '<td>'+escQ(c.sort)+'</td><td>'+thumb+'</td>'
+      + '<td><b>'+escQ(c.headline)+'</b><div class="bl-sub">'+escQ(String(c.paragraph||'').slice(0,110))+(String(c.paragraph||'').length>110?'…':'')+'</div></td>'
+      + '<td>'+escQ(c.category)+'</td><td><span class="bl-url">'+escQ(c.url)+'</span></td><td>'+status+'</td>'
+      + '<td><div class="bl-btns"><button type="button" class="bl-btn" data-act="edit" data-i="'+i+'" title="Edit"><i class="fas fa-pen"></i></button>'+showBtn+delBtn+'</div></td></tr>';
+  }).join('');
+}
+window.renderBlogCards = renderBlogCards;
+
+async function persistBlogCards(next){
+  if(JSON.stringify(next).length > 900000){ showToast('⚠ Too much blog data to save in one document'); return false; }
+  try{
+    await setDocument('siteContent', 'blogCards', { cards: next });
+    blogCards = next;
+    try { sessionStorage.removeItem('mt_blog_cards'); } catch(e){}
+    refreshBlogCategories();
+    renderBlogCards();
+    return true;
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not save: ' + (e.message || 'check Firestore rules for siteContent'));
+    return false;
+  }
+}
+
+async function loadBlogCards(){
+  try{
+    const d = await fetchDocument('siteContent', 'blogCards');
+    blogCards = (d && Array.isArray(d.cards)) ? d.cards : [];
+  }catch(e){
+    console.error(e);
+    showToast('⚠ Could not load blogs: ' + (e.message || 'check Firestore rules for siteContent'));
+  }
+  refreshBlogCategories();
+  renderBlogCards();
+  try{
+    const r = await fetch('/blog/', { cache:'no-store' });
+    if(r.ok){
+      const n = new DOMParser().parseFromString(await r.text(), 'text/html').querySelectorAll('.blog-grid .blog-card').length;
+      if(n) document.getElementById('blLoadLabel').textContent = 'Load Current ' + n + ' Blogs';
+    }
+  }catch(e){}
+}
+window.loadBlogCards = loadBlogCards;
+
+function resetBlogForm(){
+  ['blHeadline','blParagraph','blCategory','blSort','blUrl','blImageTxt'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('blImageSel').value = '';
+  document.getElementById('blUrl').disabled = false;
+  blogEditIndex = -1;
+  document.getElementById('blFormTitle').textContent = 'Add Blog Card';
+  document.getElementById('blSaveLabel').textContent = 'Save Blog Card';
+  document.getElementById('blCancelBtn').hidden = true;
+}
+window.cancelBlogEdit = resetBlogForm;
+
+function startBlogEdit(i){
+  const c = blogCards[i]; if(!c) return;
+  blogEditIndex = i;
+  document.getElementById('blHeadline').value = c.headline || '';
+  document.getElementById('blParagraph').value = c.paragraph || '';
+  document.getElementById('blCategory').value = c.category || '';
+  document.getElementById('blSort').value = (c.sort === undefined || c.sort === null) ? '' : c.sort;
+  document.getElementById('blUrl').value = c.url || '';
+  document.getElementById('blUrl').disabled = (c.source === 'static');
+  const inList = BLOG_IMAGES.indexOf(c.image) > -1;
+  document.getElementById('blImageSel').value = inList ? c.image : '';
+  document.getElementById('blImageTxt').value = inList ? '' : (c.image || '');
+  document.getElementById('blFormTitle').textContent = 'Edit Blog Card';
+  document.getElementById('blSaveLabel').textContent = 'Update Blog Card';
+  document.getElementById('blCancelBtn').hidden = false;
+  document.getElementById('blHeadline').scrollIntoView({ behavior:'smooth', block:'center' });
+  document.getElementById('blHeadline').focus();
+}
+
+window.saveBlogCard = async function(){
+  const headline = blogVal('blHeadline'), paragraph = blogVal('blParagraph'), category = blogVal('blCategory');
+  const url = blogVal('blUrl'), imgTxt = blogVal('blImageTxt'), image = imgTxt || document.getElementById('blImageSel').value;
+  const sortRaw = blogVal('blSort');
+  if(!headline){ showToast('⚠ Headline is required'); return; }
+  if(!paragraph){ showToast('⚠ Paragraph is required'); return; }
+  if(!url || !blogSafeUrl(url)){ showToast('⚠ Page URL must start with / (for example /blog/my-page) or https://'); return; }
+  if(image && !blogImgValid(image)){ showToast('⚠ Image must be a file name like my-post.webp, a path starting with /, or an https:// URL'); return; }
+  if(sortRaw !== '' && !isFinite(Number(sortRaw))){ showToast('⚠ Sort order must be a number'); return; }
+  const key = blogKey(url);
+  if(blogCards.some((c,i) => i !== blogEditIndex && blogKey(c.url) === key)){ showToast('⚠ A card with this URL already exists. Edit that one instead.'); return; }
+  const editing = blogEditIndex > -1 ? blogCards[blogEditIndex] : null;
+  const sort = sortRaw !== '' ? Number(sortRaw) : (blogCards.length ? Math.min.apply(null, blogCards.map(c => parseFloat(c.sort) || 0)) - 1 : 0);
+  const card = { headline, paragraph, category, url, sort, image: image || '', hidden: editing ? !!editing.hidden : false, source: editing ? (editing.source || 'admin') : 'admin' };
+  const next = blogCards.slice();
+  if(editing) next[blogEditIndex] = card; else next.push(card);
+  const btn = document.getElementById('blSaveBtn'); btn.disabled = true;
+  const ok = await persistBlogCards(next);
+  btn.disabled = false;
+  if(ok){ showToast(editing ? 'Blog card updated' : 'Blog card saved'); resetBlogForm(); }
+};
+
+window.loadCurrentBlogs = async function(){
+  let html;
+  try{
+    const r = await fetch('/blog/', { cache:'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    html = await r.text();
+  }catch(e){ showToast('⚠ Could not read /blog: ' + e.message); return; }
+  const found = Array.from(new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.blog-grid .blog-card')).map((c,i) => {
+    const a = c.querySelector('h3 a'), img = c.querySelector('.blog-thumb img'), tag = c.querySelector('.blog-tag'), p = c.querySelector('p');
+    const src = img ? (img.getAttribute('src') || '') : '';
+    return { headline:(a ? a.textContent : '').trim(), paragraph:(p ? p.textContent : '').trim(), category:(tag ? tag.textContent : '').trim(),
+             url:(a ? a.getAttribute('href') : '') || '', image: /^https?:\/\//i.test(src) ? src : src.split('/').pop(),
+             sort:i, hidden:false, source:'static' };
+  }).filter(c => c.headline && blogSafeUrl(c.url));
+  if(!found.length){ showToast('⚠ No cards found on /blog'); return; }
+  const have = new Set(blogCards.map(c => blogKey(c.url)));
+  const add = found.filter(f => !have.has(blogKey(f.url)));
+  if(!add.length){ showToast('All ' + found.length + ' current blogs are already loaded'); return; }
+  if(!confirm('Copy ' + add.length + ' card' + (add.length>1?'s':'') + ' from /blog into this list?\nCards you have already saved will not be changed.')) return;
+  if(await persistBlogCards(blogCards.concat(add))) showToast('Loaded ' + add.length + ' blog card' + (add.length>1?'s':''));
+};
+
+document.getElementById('blBody').addEventListener('click', async function(e){
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const i = parseInt(b.dataset.i, 10), c = blogCards[i]; if(!c) return;
+  if(b.dataset.act === 'edit'){ startBlogEdit(i); return; }
+  if(b.dataset.act === 'show'){
+    const next = blogCards.slice(); next[i] = Object.assign({}, c, { hidden:false });
+    if(await persistBlogCards(next)) showToast('Card is live again');
+    return;
+  }
+  if(b.dataset.act === 'del'){
+    if(c.source === 'static'){
+      if(!confirm('Hide this card from /blog?\nThe original card stays in the site files and you can show it again later.')) return;
+      const next = blogCards.slice(); next[i] = Object.assign({}, c, { hidden:true });
+      if(await persistBlogCards(next)) showToast('Card hidden from /blog');
+    } else {
+      if(!confirm('Delete this blog card?')) return;
+      const next = blogCards.filter((x,k) => k !== i);
+      if(blogEditIndex === i) resetBlogForm();
+      if(await persistBlogCards(next)) showToast('Blog card deleted');
+    }
+  }
+});
+initBlogForm();
 
 // ─────────────────────────────────────────
 // DELETE
@@ -2114,7 +2368,7 @@ window.showPage = function(name, el){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+name).classList.add('active');
   if(el) el.classList.add('active');
-  const titles = {dashboard:'Dashboard',bookings:'Bookings',routes:'Route Inquiries',roundtrip:'Round Trip Requests',routepricing:'Routes & Pricing',roundtrippricing:'Round Trip Pricing',tripdarshan:'Trip Darshan Packages',tripdarshanbookings:'Trip Darshan Bookings',settings:'Settings'};
+  const titles = {dashboard:'Dashboard',bookings:'Bookings',routes:'Route Inquiries',roundtrip:'Round Trip Requests',routepricing:'Routes & Pricing',roundtrippricing:'Round Trip Pricing',tripdarshan:'Trip Darshan Packages',tripdarshanbookings:'Trip Darshan Bookings',blogs:'Blogs',settings:'Settings'};
   document.getElementById('pageTitle').textContent = titles[name]||name;
   const _crumb = document.getElementById('crumbCurrent'); if(_crumb) _crumb.textContent = titles[name]||name;
   const _am = document.getElementById('adminMenu'); if(_am) _am.classList.remove('open');
