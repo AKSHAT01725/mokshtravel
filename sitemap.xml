@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.mokshtravel.com/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://www.mokshtravel.com/tripdarshan</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -27,7 +27,7 @@
   </url>
   <url>
     <loc>https://www.mokshtravel.com/routes/</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -67,12 +67,12 @@
   </url>
   <url>
     <loc>https://www.mokshtravel.com/routes/ahmedabad-to-dwarka-taxi</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://www.mokshtravel.com/routes/ahmedabad-to-gandhinagar-taxi</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -147,7 +147,7 @@
   </url>
   <url>
     <loc>https://www.mokshtravel.com/routes/ahmedabad-to-somnath-taxi</loc>
-    <lastmod>2026-11-14</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -252,7 +252,7 @@
   </url>
   <url>
     <loc>https://www.mokshtravel.com/routes/vadodara-to-statue-of-unity-taxi</loc>
-    <lastmod>2026-11-05</lastmod>
+    <lastmod>2026-12-18</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -402,11 +402,6 @@
   </url>
   <url>
     <loc>https://www.mokshtravel.com/routes/ahmedabad-gandhaidham-taxi-service</loc>
-    <lastmod>2026-11-05</lastmod>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://www.mokshtravel.com/routes/ahmedabad-gandinagar-taxi-service</loc>
     <lastmod>2026-11-05</lastmod>
     <priority>0.6</priority>
   </url>
@@ -1529,5 +1524,15 @@
     <loc>https://www.mokshtravel.com/blog/uttarayan-2027-ahmedabad-kite-festival-cab-guide</loc>
     <lastmod>2026-11-05</lastmod>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.mokshtravel.com/routes/ahmedabad-airport-taxi-service</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.mokshtravel.com/routes/ahmedabad-to-statue-of-unity-taxi</loc>
+    <lastmod>2026-12-18</lastmod>
+    <priority>0.8</priority>
   </url>
 </urlset>
