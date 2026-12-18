@@ -15,6 +15,8 @@ import {
   deleteDoc,
   updateDoc,
   doc,
+  getDoc,
+  setDoc,
   serverTimestamp,
   query,
   orderBy
@@ -94,4 +96,19 @@ export function deleteDocument(collectionName, id) {
  */
 export function updateDocument(collectionName, id, data) {
   return updateDoc(doc(db, collectionName, id), data);
+}
+
+/**
+ * Read one document (returns null if it does not exist; throws on permission errors).
+ */
+export async function fetchDocument(collectionName, id) {
+  const snap = await getDoc(doc(db, collectionName, id));
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+
+/**
+ * Create or replace one document by ID.
+ */
+export function setDocument(collectionName, id, data) {
+  return setDoc(doc(db, collectionName, id), { ...data, updatedAt: serverTimestamp() });
 }
